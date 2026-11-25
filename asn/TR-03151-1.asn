@@ -1,0 +1,130 @@
+TseLog DEFINITIONS ::=
+BEGIN
+    LogMessage ::= SEQUENCE {
+        version                     INTEGER (2),
+        certifiedDataType           OBJECT IDENTIFIER,
+        certifiedData               CHOICE {
+                                        trxLogMessage    [0] IMPLICIT TrxLogMessage,
+                                        sysLogMessage    [1] IMPLICIT SysLogMessage
+                                    } OPTIONAL,
+        serialNumber                OCTET STRING,
+        signatureAlgorithm          AlgorithmIdentifier,
+        seAuditData                 OCTET STRING OPTIONAL,
+        signatureCounter            INTEGER,
+        logTime                     LogTime,
+        signatureValue              OCTET STRING
+    }
+
+    TrxLogMessage ::= SEQUENCE {
+        operationType               [0] IMPLICIT PrintableString,
+        clientId                    [1] IMPLICIT PrintableString,
+        processData                 [2] IMPLICIT OCTET STRING,
+        processType                 [3] IMPLICIT PrintableString OPTIONAL,
+        additionalExternalData      [4] IMPLICIT OCTET STRING OPTIONAL,
+        transactionNumber           [5] IMPLICIT INTEGER,
+        additionalInternalData      [6] IMPLICIT OCTET STRING OPTIONAL
+    }
+
+    SysLogMessage ::= SEQUENCE {
+        operationType               PrintableString,
+        systemOperationData         CHOICE {
+                                        initializeData    [0] IMPLICIT InitializeSysLogMessage,
+                                        updateTimeData    [1] IMPLICIT UpdateTimeSysLogMessage,
+                                        disableData       [2] IMPLICIT DisableSysLogMessage,
+                                        authUserData      [3] IMPLICIT AuthUserSysLogMessage,
+                                        logOutData        [4] IMPLICIT LogOutSysLogMessage,
+                                        unblockUserData   [5] IMPLICIT UnblockUserSysLogMessage
+                                    },
+        additionalInternalData      OCTET STRING OPTIONAL
+    }
+
+    InitializeSysLogMessage ::= SEQUENCE {
+        description                 PrintableString
+    }
+
+    UpdateTimeSysLogMessage ::= SEQUENCE {
+        timeBeforeUpdate            [1] IMPLICIT LogTime,
+        timeAfterUpdate             [2] IMPLICIT LogTime
+    }
+
+    DisableSysLogMessage ::= SEQUENCE {
+        timeOfDeactivation          [1] IMPLICIT LogTime
+    }
+
+    AuthUserSysLogMessage ::= SEQUENCE {
+        userId                      [1] IMPLICIT PrintableString,
+        role                        [2] IMPLICIT AuthUserRoles,
+        authenticationResult        [3] IMPLICIT AuthenticationResults
+    }
+
+    AuthUserRoles ::= ENUMERATED { admin, timeAdmin }
+
+    AuthenticationResults ::= ENUMERATED { ok, failed, pinIsBlocked, unknownUserId}
+
+    LogOutSysLogMessage ::= SEQUENCE {
+        userId                      [1] IMPLICIT PrintableString,
+        logOutCause                 [2] IMPLICIT LogOutCauses
+    }
+
+    LogOutCauses ::= ENUMERATED { user, timeout }
+
+    UnblockUserSysLogMessage ::= SEQUENCE {
+        userId                      [1] IMPLICIT PrintableString,
+        unblockResult               [2] IMPLICIT UnblockUserResults
+    }
+
+    UnblockUserResults ::= ENUMERATED { ok, failed, unknownUserId, error }
+
+    LogTime ::= CHOICE {
+        utcTime                     UTCTime,
+        generalizedTime             GeneralizedTime,
+        unixTime                    INTEGER
+    }
+
+    AlgorithmIdentifier ::= SEQUENCE {
+        algorithm                   OBJECT IDENTIFIER,
+        parameters                  ANY DEFINED BY algorithm OPTIONAL
+    }
+
+    SignedLogMessageType ::= SEQUENCE {
+        transactionLog              [0] IMPLICIT BOOLEAN,
+        systemLog                   [1] IMPLICIT BOOLEAN,
+        auditLog                    [2] IMPLICIT BOOLEAN
+    }
+
+    SerialNumberRecord ::= SEQUENCE {
+        serialNumber                OCTET STRING,
+        signedLogMessages           SignedLogMessageType
+    }
+
+    SetSerialNumbers ::= SEQUENCE OF SerialNumberRecord
+
+    bsi-de                    OBJECT IDENTIFIER ::= {itu-t(0) identified-organization(4) etsi(0) reserved(127) etsi-identified-organization(0) 7}
+    sE-API                    OBJECT IDENTIFIER ::= {bsi-de applications (3) 7}
+    sE-API-dataformats        OBJECT IDENTIFIER ::= {sE-API 1}
+    id-SE-API-transaction-log OBJECT IDENTIFIER ::= {sE-API-dataformats 1}
+    id-SE-API-system-log      OBJECT IDENTIFIER ::= {sE-API-dataformats 2 }
+    id-SE-API-audit-log       OBJECT IDENTIFIER ::= {sE-API-dataformats 3 }
+
+    id-ecc                    OBJECT IDENTIFIER ::= { bsi-de algorithms(1) 1 }
+
+    ecdsa-plain-signatures    OBJECT IDENTIFIER ::= { id-ecc signatures(4) 1 }
+    ecdsa-plain-SHA224        OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 2 }
+    ecdsa-plain-SHA256        OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 3 }
+    ecdsa-plain-SHA384        OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 4 }
+    ecdsa-plain-SHA512        OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 5 }
+    ecdsa-plain-SHA3-224      OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 8 }
+    ecdsa-plain-SHA3-256      OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 9 }
+    ecdsa-plain-SHA3-384      OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 10 }
+    ecdsa-plain-SHA3-512      OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 11 }
+
+    ecsdsa-plain-signatures   OBJECT IDENTIFIER ::= { id-ecc signatures(4) 4 }
+    ecsdsa-plain-SHA224       OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 1 }
+    ecsdsa-plain-SHA256       OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 2 }
+    ecsdsa-plain-SHA384       OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 3 }
+    ecsdsa-plain-SHA512       OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 4 }
+    ecsdsa-plain-SHA3-224     OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 5 }
+    ecsdsa-plain-SHA3-256     OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 6 }
+    ecsdsa-plain-SHA3-384     OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 7 }
+    ecsdsa-plain-SHA3-512     OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 8 }
+END
