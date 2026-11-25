@@ -1,4 +1,5 @@
-
+TseSerialNumber DEFINITIONS ::=
+BEGIN
 -----------------------------------
 -- TLV structure for the return of serial numbers
 
@@ -6,14 +7,17 @@ SetSerialNumbers ::= SEQUENCE OF {
 	serialNumberRecord 		SerialNumberRecord }
 
 SerialNumberRecord ::= SEQUENCE {
-	serialNumber			OCTET STRING,
+	serialNumber			OCTET STRING (SIZE (32)),
 	signedLogMessageType	SignedLogMessageType }
 
 SignedLogMessageType ::= SEQUENCE {
 	transactionLog			[0] IMPLICIT BOOLEAN
 	sytemLog				[1] IMPLICIT BOOLEAN
 	auditLog				[2] IMPLICIT BOOLEAN }
+END
 
+TseLog DEFINITIONS ::=
+BEGIN
 -----------------------------------
 -- ASN.1 definition of log messages
 
@@ -129,4 +133,4 @@ ecsdsa-plain-SHA3-224		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 5 }		-- 0
 ecsdsa-plain-SHA3-256		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 6 }		-- 0.4.0.127.0.7.1.1.4.4.6
 ecsdsa-plain-SHA3-384		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 7 }		-- 0.4.0.127.0.7.1.1.4.4.7
 ecsdsa-plain-SHA3-512		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 8 }		-- 0.4.0.127.0.7.1.1.4.4.8
- 
+END
