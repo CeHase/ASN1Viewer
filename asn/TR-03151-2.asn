@@ -1,0 +1,132 @@
+
+-----------------------------------
+-- TLV structure for the return of serial numbers
+
+SetSerialNumbers ::= SEQUENCE OF {
+	serialNumberRecord 		SerialNumberRecord }
+
+SerialNumberRecord ::= SEQUENCE {
+	serialNumber			OCTET STRING,
+	signedLogMessageType	SignedLogMessageType }
+
+SignedLogMessageType ::= SEQUENCE {
+	transactionLog			[0] IMPLICIT BOOLEAN
+	sytemLog				[1] IMPLICIT BOOLEAN
+	auditLog				[2] IMPLICIT BOOLEAN }
+
+-----------------------------------
+-- ASN.1 definition of log messages
+
+LogMessage ::= SEQUENCE	{
+	version 			INTEGER (3), -- was version 2 in TR-03151 1.0.1
+	certifiedDataType	OBJECT IDENTIFIER (
+							id-SE-API-transaction-log | 
+							id-SE-API-system-log      |
+							id-SE-API-SE-audit-log),
+	certifiedData		ANY DEFINED BY certifiedDataType,
+	serialNumber		OCTET STRING (SIZE (32)),
+	signatureAlgorithm	AlgorithmIdentifier,
+	seAuditData			OCTET STRING OPTIONAL, -- mandatory for id-SE-API-SE-audit-log
+	signatureCounter	INTEGER,
+	logTime				Time,
+	signatureValue		OCTET STRING }
+ 
+-----------------------------------
+-- Certified data for transaction logs
+ 
+operationType			[0] IMPLICIT PrintableString (
+							"startTransaction"  |
+							"updateTransaction" |
+							"finishTransaction" ),
+clientId				[1] IMPLICIT PrintableString,
+processData				[2] IMPLICIT OCTET STRING,	-- indefinite length encoding CONDITIONAL if the process data
+													-- is transmitted to the Secure Element in more than one step
+processType				[3] IMPLICIT PrintableString (SIZE(0..100)),
+additionalExternalData	[4] IMPLICIT OCTET STRING OPTIONAL,
+transactionNumber		[5] IMPLICIT INTEGER,
+additionalInternalData	[6] IMPLICIT OCTET STRING OPTIONAL, -- RFU
+ 
+-----------------------------------
+-- Certified data for system logs version 2
+ 
+operationType			[0] IMPLICIT PrintableString,
+systemOperationData		[1] IMPLICIT OCTET STRING
+additionalInternalData	[2] IMPLICIT OCTET STRING OPTIONAL,
+ 
+-----------------------------------
+-- Certified data for system logs version 3
+ 
+eventType				[0] IMPLICIT PrintableString,
+eventOrigin				[1] IMPLICIT PrintableString OPTIONAL,
+eventTriggeredByUser	[2] IMPLICIT UserId OPTIONAL,
+eventData				[3] IMPLICIT EventSpecificDataPlaceholder,
+additionalInternalData	[4] IMPLICIT OCTET STRING OPTIONAL,-- RFU
+
+
+Time ::= CHOICE {
+	utcTime 			UTCTime,		-- "YYMMDDhhmm[ss]Z"
+	generalizedTime 	GeneralizedTime,-- "YYYYMMDDHH[MM[SS[.fff]]]Z"
+	unixTime 			INTEGER }		-- 64 bit / 8 Byte "1541688722"
+ 
+AlgorithmIdentifier ::= SEQUENCE {
+	algorithm 			OBJECT IDENTIFIER(
+							ecdsa-plain-SHA224    |
+							ecdsa-plain-SHA256    |
+							ecdsa-plain-SHA384    |
+							ecdsa-plain-SHA512    |
+							ecdsa-plain-SHA3-224  |
+							ecdsa-plain-SHA3-256  |
+							ecdsa-plain-SHA3-384  |
+							ecdsa-plain-SHA3-512  |
+							ecsdsa-plain-SHA224   |
+							ecsdsa-plain-SHA256   |
+							ecsdsa-plain-SHA384   |
+							ecsdsa-plain-SHA512	  |
+							ecsdsa-plain-SHA3-224 |
+							ecsdsa-plain-SHA3-256 |
+							ecsdsa-plain-SHA3-384 |
+							ecsdsa-plain-SHA3-512 ),
+	parameters			ANY DEFINED BY algorithm OPTIONAL }
+ 
+-----------------------------------
+-- Object Identifier
+
+bsi-de						OBJECT IDENTIFIER ::= {
+								itu-t(0) identified-organization(4) etsi(0)
+								reserved(127) etsi-identified-organization(0) 7}	-- 0.4.0.127.0.7
+sE-API 						OBJECT IDENTIFIER ::= {bsi-de applications (3) 7}		-- 0.4.0.127.0.7.3.7
+sE-API-dataformats 			OBJECT IDENTIFIER ::= {sE-API 1}						-- 0.4.0.127.0.7.3.7.1
+id-SE-API-transaction-log	OBJECT IDENTIFIER ::= {sE-API-dataformats 1}			-- 0.4.0.127.0.7.3.7.1.1
+id-SE-API-system-log		OBJECT IDENTIFIER ::= {sE-API-dataformats 2 }			-- 0.4.0.127.0.7.3.7.1.2
+id-SE-API-SE-audit-log		OBJECT IDENTIFIER ::= {sE-API-dataformats 3 }			-- 0.4.0.127.0.7.3.7.1.3
+ 
+-- ECC
+
+id-ecc						OBJECT IDENTIFIER ::= { bsi-de algorithms(1) 1 }		-- 0.4.0.127.0.7.1.1
+ 
+-- ECDSA
+
+ecdsa-plain-signatures		OBJECT IDENTIFIER ::= { id-ecc signatures(4) 1 }		-- 0.4.0.127.0.7.1.1.4.1
+
+ecdsa-plain-SHA224			OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 2 }		-- 0.4.0.127.0.7.1.1.4.1.2
+ecdsa-plain-SHA256			OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 3 }		-- 0.4.0.127.0.7.1.1.4.1.3
+ecdsa-plain-SHA384			OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 4 }		-- 0.4.0.127.0.7.1.1.4.1.4
+ecdsa-plain-SHA512			OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 5 }		-- 0.4.0.127.0.7.1.1.4.1.5
+ecdsa-plain-SHA3-224		OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 8 }		-- 0.4.0.127.0.7.1.1.4.1.8
+ecdsa-plain-SHA3-256		OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 9 }		-- 0.4.0.127.0.7.1.1.4.1.9
+ecdsa-plain-SHA3-384		OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 10 }		-- 0.4.0.127.0.7.1.1.4.1.10
+ecdsa-plain-SHA3-512		OBJECT IDENTIFIER ::= { ecdsa-plain-signatures 11 }		-- 0.4.0.127.0.7.1.1.4.1.11
+ 
+-- ECSDSA
+
+ecsdsa-plain-signatures		OBJECT IDENTIFIER ::= { id-ecc signatures(4) 4 }		-- 0.4.0.127.0.7.1.1.4.4
+
+ecsdsa-plain-SHA224			OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 1 }		-- 0.4.0.127.0.7.1.1.4.4.1
+ecsdsa-plain-SHA256			OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 2 }		-- 0.4.0.127.0.7.1.1.4.4.2
+ecsdsa-plain-SHA384			OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 3 }		-- 0.4.0.127.0.7.1.1.4.4.3
+ecsdsa-plain-SHA512			OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 4 }		-- 0.4.0.127.0.7.1.1.4.4.4
+ecsdsa-plain-SHA3-224		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 5 }		-- 0.4.0.127.0.7.1.1.4.4.5
+ecsdsa-plain-SHA3-256		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 6 }		-- 0.4.0.127.0.7.1.1.4.4.6
+ecsdsa-plain-SHA3-384		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 7 }		-- 0.4.0.127.0.7.1.1.4.4.7
+ecsdsa-plain-SHA3-512		OBJECT IDENTIFIER ::= { ecsdsa-plain-signatures 8 }		-- 0.4.0.127.0.7.1.1.4.4.8
+ 
