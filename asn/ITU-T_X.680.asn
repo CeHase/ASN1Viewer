@@ -1,0 +1,93 @@
+-- X.208 (1988)
+EXTERNAL ::= [UNIVERSAL 8] IMPLICIT SEQUENCE {
+    direct-reference      OBJECT IDENTIFIER OPTIONAL,
+    indirect-reference    INTEGER OPTIONAL,
+    data-value-descriptor ObjectDescriptor OPTIONAL,
+    encoding              CHOICE {
+        single-ASN1-type   ANY,
+        octet-aligned      IMPLICIT OCTET STRING,
+        arbitrary          IMPLICIT BIT STRING
+    }
+}
+
+-- X.680 §37.5
+[UNIVERSAL 8] IMPLICIT SEQUENCE {
+    identification CHOICE {
+        syntaxes SEQUENCE {
+            abstract OBJECT IDENTIFIER,
+            transfer OBJECT IDENTIFIER
+        },
+        syntax OBJECT IDENTIFIER,
+        presentation-context-id INTEGER,
+        context-negotiation SEQUENCE {
+            presentation-context-id INTEGER,
+            transfer-syntax OBJECT IDENTIFIER
+        },
+        transfer-syntax OBJECT IDENTIFIER,
+        fixed NULL
+    },
+    data-value-descriptor ObjectDescriptor OPTIONAL,
+    data-value OCTET STRING
+} (WITH COMPONENTS { ... })
+
+-- useful
+
+EXTERNAL ::= [UNIVERSAL 8] IMPLICIT SEQUENCE
+{
+    direct-reference        OBJECT IDENTIFIER OPTIONAL,
+    indirect-reference      INTEGER OPTIONAL,
+    data-value-descriptor   ObjectDescriptor OPTIONAL,
+    encoding                CHOICE
+    {
+        single-ASN1-type        [0] EXPLICIT ABSTRACT-SYNTAX.&Type, -- Constructed, enthält beliebigen ASN.1
+        octet-aligned           [1] IMPLICIT OCTET STRING,          -- Primitive oder Constructed OCTET STRING
+        arbitrary               [2] IMPLICIT BIT STRING             -- Primitive oder Constructed BIT STRING
+    }
+}
+
+EMBEDDED PDV ::= [UNIVERSAL 11] IMPLICIT SEQUENCE
+{
+    identification          [0] EXPLICIT CHOICE
+    {
+        syntaxes                [0] IMPLICIT SEQUENCE
+        {
+            abstract                [0] IMPLICIT OBJECT IDENTIFIER,
+            transfer                [1] IMPLICIT OBJECT IDENTIFIER
+        },
+        syntax                  [1] IMPLICIT OBJECT IDENTIFIER,
+        presentation-context-id [2] IMPLICIT INTEGER,
+        context-negotiation     [3] IMPLICIT SEQUENCE
+        {
+            presentation-context-id [0] IMPLICIT INTEGER,
+            transfer-syntax         [1] IMPLICIT OBJECT IDENTIFIER
+        },
+        transfer-syntax         [4] IMPLICIT OBJECT IDENTIFIER,
+        fixed                   [5] IMPLICIT NULL
+    },
+    data-value-descriptor   ObjectDescriptor OPTIONAL,
+    data-value              [1] IMPLICIT OCTET STRING
+}
+
+CHARACTER STRING ::= [UNIVERSAL 29] IMPLICIT SEQUENCE
+{
+    identification          [0] EXPLICIT CHOICE
+    {
+        syntaxes                [0] IMPLICIT SEQUENCE
+        {
+            abstract                [0] IMPLICIT OBJECT IDENTIFIER,
+            transfer                [1] IMPLICIT OBJECT IDENTIFIER
+        },
+        syntax                  [1] IMPLICIT OBJECT IDENTIFIER,
+        presentation-context-id [2] IMPLICIT INTEGER,
+        context-negotiation     [3] IMPLICIT SEQUENCE
+        {
+            presentation-context-id [0] IMPLICIT INTEGER,
+            transfer-syntax         [1] IMPLICIT OBJECT IDENTIFIER
+        },
+        transfer-syntax         [4] IMPLICIT OBJECT IDENTIFIER,
+        fixed                   [5] IMPLICIT NULL
+    },
+    data-value-descriptor   ObjectDescriptor ABSENT,
+    string-value            [1] IMPLICIT OCTET STRING
+}
+
