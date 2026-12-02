@@ -1,0 +1,49 @@
+
+  +---+---+---+---+---+---+---+---+     +---+---+---+---+---+---+---+---+
+  |   |   |   |   |   |   |   |   |     |  Further octets consisting of |
+  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |     |  "0123456789+-,.eE" & leading |
+  |   |   |   |   |   |   |   |   |     |  spaces represent the number  |
+  +---+---+---+---+---+---+---+---+     +---+---+---+---+---+---+---+---+
+    |   |   |   |   |   |   |   |
+    |   |   |   |   |   |   0   1 --- ISO 6093 NR1
+    |   |   |   |   |   |   1   0 --- ISO 6093 NR2
+    |   |   |   |   |   |   1   1 --- ISO 6093 NR3
+    |   |   |   |   |   |
+    0   0   0   0   0   0 --- Decimal Encoding Base 10
+
+  +---+---+---+---+---+---+---+---+
+  |   |   |   |   |   |   |   |   |
+  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |
+  |   |   |   |   |   |   |   |   |
+  +---+---+---+---+---+---+---+---+
+    |   |   |   |   |   |   |   |
+    |   |   |   |   |   |   0   0 --- PLUS-INFINITY  +∞
+    |   |   |   |   |   |   0   1 --- MINUS-INFINITY -∞
+    |   |   |   |   |   |   1   0 --- NOT-A-NUMBER   NaN
+    |   |   |   |   |   |   1   1 --- MINUS ZERO     -0 (PLUS ZERO +0 no octets)
+    |   |   |   |   |   |
+    0   1   0   0   0   0 --- SpecialRealValue
+
+  +---+---+---+---+---+---+---+---+     +---+---+---+---+---+---+---+---+     +---+---+---+---+---+---+---+---+
+  |   |   |   |   |   |   |   |   |     |  1...3 signed binary exponent |     |  Remaining octets             |
+  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |     |  octets or unsigned count of  | ... |  representing N of            |
+  |   |   |   |   |   |   |   |   |     |  exponent octets >0 following |     |  mantissa M = S × N × 2^F     |
+  +---+---+---+---+---+---+---+---+     +---+---+---+---+---+---+---+---+     +---+---+---+---+---+---+---+---+
+    |   |   |   |   |   |   |   |
+    |   |   |   |   |   |   0   0 --- 1 signed exponent octet following
+    |   |   |   |   |   |   0   1 --- 2 signed exponent octets following
+    |   |   |   |   |   |   1   0 --- 3 signed exponent octets following
+    |   |   |   |   |   |   1   1 --- 1 unsigned count octet of signed exponent octets following 
+    |   |   |   |   |   |
+    |   |   |   |   0   0 --- Binary Scaling Factor F=0 2^F=1
+    |   |   |   |   0   1 --- Binary Scaling Factor F=1 2^F=2
+    |   |   |   |   1   0 --- Binary Scaling Factor F=2 2^F=4
+    |   |   |   |   1   1 --- Binary Scaling Factor F=3 2^F=8
+    |   |   |   |
+    |   |   0   0 --- Binary Encoding Base 2
+    |   |   0   1 --- Binary Encoding Base 8
+    |   |   1   0 --- Binary Encoding Base 16
+    |   |   1   1 --- res.
+    |   |
+    1   0 --- Binary Positive S=+1
+    1   1 --- Binary Negative S=-1
